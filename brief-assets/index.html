@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200">
+<title>QuickAds GTM Intelligence Brief</title>
+<style>
+  @font-face {
+    font-family: 'BigShoulders';
+    src: url('fonts/BigShoulders-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: 'Bricolage';
+    src: url('fonts/BricolageGrotesque-Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'Bricolage';
+    src: url('fonts/BricolageGrotesque-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: 'GeistMono';
+    src: url('fonts/GeistMono-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: 'DMMono';
+    src: url('fonts/DMMono-Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'WorkSans';
+    src: url('fonts/WorkSans-Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'WorkSans';
+    src: url('fonts/WorkSans-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: 'IBMPlexMono';
+    src: url('fonts/IBMPlexMono-Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #070e1f;
+    --navy2:   #0d1830;
+    --navy3:   #111f3a;
+    --teal:    #00e5c0;
+    --teal2:   #00b89a;
+    --teal3:   rgba(0,229,192,0.12);
+    --teal4:   rgba(0,229,192,0.06);
+    --white:   #f0f4ff;
+    --dim:     #8892b0;
+    --dimmer:  #3d4f72;
+    --rule:    rgba(0,229,192,0.18);
+  }
+
+  html, body {
+    width: 1200px;
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  .page {
+    width: 1200px;
+    min-height: 1697px;
+    background: var(--navy);
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  /* ── Background grid ── */
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* ── Corner registration marks ── */
+  .reg {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+  }
+  .reg::before, .reg::after {
+    content: '';
+    position: absolute;
+    background: var(--teal);
+    opacity: 0.5;
+  }
+  .reg.tl { top: 28px; left: 28px; }
+  .reg.tr { top: 28px; right: 28px; }
+  .reg.bl { bottom: 28px; left: 28px; }
+  .reg.br { bottom: 28px; right: 28px; }
+  .reg::before { width: 100%; height: 1px; top: 50%; }
+  .reg::after  { width: 1px; height: 100%; left: 50%; }
+
+  /* ── Top accent bar ── */
+  .top-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--teal) 0%, var(--teal2) 60%, transparent 100%);
+  }
+
+  /* ── Main content wrapper ── */
+  .content {
+    position: relative;
+    z-index: 2;
+    padding: 52px 72px 52px 72px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .header-left {}
+  .label-tag {
+    font-family: 'GeistMono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .main-title {
+    font-family: 'BigShoulders', sans-serif;
+    font-size: 68px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  .main-title span {
+    color: var(--teal);
+  }
+  .header-right {
+    text-align: right;
+    padding-top: 6px;
+  }
+  .header-meta {
+    font-family: 'DMMono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    line-height: 1.9;
+    letter-spacing: 0.04em;
+  }
+  .header-meta strong {
+    color: var(--teal);
+    font-family: 'GeistMono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+  }
+
+  /* ── SECTION WRAPPER ── */
+  .section {
+    margin-bottom: 38px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .section-number {
+    font-family: 'GeistMono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 0.18em;
+    opacity: 0.7;
+  }
+  .section-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--teal) 0%, var(--dimmer) 100%);
+    opacity: 0.5;
+  }
+  .section-title {
+    font-family: 'BigShoulders', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── SECTION 1: ICP ── */
+  .icp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .icp-col {}
+  .icp-block {
+    background: var(--navy2);
+    border: 1px solid var(--dimmer);
+    border-radius: 3px;
+    padding: 22px 24px;
+  }
+  .icp-block.accent {
+    border-color: var(--teal2);
+    background: linear-gradient(135deg, var(--navy2) 60%, rgba(0,229,192,0.05) 100%);
+  }
+  .icp-block-label {
+    font-family: 'GeistMono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    opacity: 0.8;
+  }
+  .icp-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .icp-row-key {
+    font-family: 'DMMono', monospace;
+    font-size: 10px;
+    color: var(--teal);
+    min-width: 72px;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+  }
+  .icp-row-val {
+    font-family: 'Bricolage', sans-serif;
+    font-size: 12.5px;
+    color: var(--white);
+    line-height: 1.45;
+    opacity: 0.92;
+  }
+  .icp-neg-list {
+    list-style: none;
+  }
+  .icp-neg-list li {
+    font-family: 'Bricolage', sans-serif;
+    font-size: 12px;
+    color: var(--dim);
+    padding: 5px 0;
+    border-bottom: 1px solid var(--navy3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icp-neg-list li::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--dimmer);
+    flex-shrink: 0;
+  }
+  .trigger-box {
+    background: var(--teal3);
+    border: 1px solid rgba(0,229,192,0.35);
+    border-radius: 3px;
+    padding: 18px 20px;
+    margin-top: 14px;
+  }
+  .trigger-label {
+    font-family: 'GeistMono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .trigger-text {
+    font-family: 'Bricolage', sans-serif;
+    font-size: 12.5px;
+    color: var(--white);
+    line-height: 1.6;
+    opacity: 0.88;
+  }
+  .trigger-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .role-tag {
+    font-family: 'DMMono', monospace;
+    font-size: 9.5px;
+    color: var(--teal);
+    background: var(--teal4);
+    border: 1px solid rgba(0,229,192,0.25);
+    border-radius: 2px;
+    padding: 3px 8px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── SECTION 2: SCORING ── */
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+  }
+  .score-table {}
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .score-row:last-child { border-bottom: none; }
+  .score-signal {
+    font-family: 'Bricolage', sans-serif;
+    font-size: 12px;
+    color: var(--white);
+    flex: 1;
+    opacity: 0.88;
+  }
+  .score-bar-wrap {
+    width: 120px;
+    height: 4px;
+    background: var(--navy3);
+    border-radius: 2px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .score-bar {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--teal2));
+  }
+  .score-pts {
+    font-family: 'GeistMono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal);
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .score-interp {
+    background: var(--navy2);
+    border: 1px solid var(--dimmer);
+    border-radius: 3px;
+    padding: 20px 20px;
+  }
+  .interp-label {
+    font-family: 'GeistMono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .interp-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .interp-range {
+    font-family: 'GeistMono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 36px;
+  }
+  .interp-range.hot  { color: var(--teal); }
+  .interp-range.warm { color: #f0b429; }
+  .interp-range.cool { color: #778ca3; }
+  .interp-range.cold { color: var(--dimmer); }
+  .interp-desc {
+    font-family: 'Bricolage', sans-serif;
+    font-size: 11px;
+    color: var(--dim);
+    line-height: 1.5;
+  }
+  .interp-action {
+    font-family: 'WorkSans', sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .interp-action.hot  { color: var(--teal); }
+  .interp-action.warm { color: #f0b429; }
+  .interp-action.cool { color: #778ca3; }
+  .interp-action.cold { color: var(--dimmer); }
+
+  /* ── SECTION 3: INSIGHT ── */
+  .insight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .insight-left {}
+  .pullquote {
+    font-family: 'BigShoulders', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--white);
+    text-transform: uppercase;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 20px;
+  }
+  .pullquote span { color: var(--teal); }
+  .insight-body {
+    font-family: 'Bricolage', sans-serif;
+    font-size: 12.5px;
+    color: var(--dim);
+    line-height: 1.72;
+  }
+  .insight-body strong {
+    color: var(--white);
+    font-weight: 400;
+  }
+  .cases {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .case-card {
+    background: var(--navy2);
+    border: 1px solid var(--dimmer);
+    border-left: 3px solid var(--teal);
+    border-radius: 2px;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: start;
+  }
+  .case-company {
+    font-family: 'GeistMono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .case-detail {
+    font-family: 'Bricolage', sans-serif;
+    font-size: 11.5px;
+    color: var(--dim);
+    line-height: 1.5;
+  }
+  .case-detail strong {
+    color: var(--white);
+    font-weight: 400;
+  }
+  .case-stat {
+    text-align: right;
+  }
+  .case-stat-num {
+    font-family: 'BigShoulders', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--teal);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .case-stat-label {
+    font-family: 'DMMono', monospace;
+    font-size: 8.5px;
+    color: var(--dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-left {
+    font-family: 'DMMono', monospace;
+    font-size: 10px;
+    color: var(--dimmer);
+    letter-spacing: 0.08em;
+  }
+  .footer-center {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .footer-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--teal);
+    opacity: 0.6;
+  }
+  .footer-right {
+    font-family: 'GeistMono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--dimmer);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* ── Bottom bar ── */
+  .bottom-bar {
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, var(--teal2) 40%, var(--teal) 100%);
+    margin-top: 0;
+  }
+
+  /* ── Decorative frequency line ── */
+  .freq-line {
+    position: absolute;
+    right: 0;
+    top: 180px;
+    width: 1px;
+    height: 460px;
+    background: linear-gradient(180deg, transparent, var(--teal) 30%, var(--teal) 70%, transparent);
+    opacity: 0.08;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="bg-grid"></div>
+  <div class="freq-line"></div>
+
+  <!-- Registration marks -->
+  <div class="reg tl"></div>
+  <div class="reg tr"></div>
+  <div class="reg bl"></div>
+  <div class="reg br"></div>
+
+  <!-- Top bar -->
+  <div class="top-bar"></div>
+
+  <div class="content">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-left">
+        <div class="label-tag">GTM Intelligence Brief</div>
+        <div class="main-title"><span>Quick</span>Ads<br>Market Signal<br>Report</div>
+      </div>
+      <div class="header-right">
+        <div class="header-meta">
+          <strong>CLASSIFICATION</strong><br>
+          Internal GTM<br><br>
+          <strong>PERIOD</strong><br>
+          April 2026<br><br>
+          <strong>LEADS ANALYZED</strong><br>
+          25 US Startups<br><br>
+          <strong>TOP PROSPECTS</strong><br>
+          10 Qualified
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: ICP -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">01</span>
+        <span class="section-title">Ideal Customer Profile</span>
+        <div class="section-rule"></div>
+      </div>
+
+      <div class="icp-grid">
+        <!-- Left col: company profile + trigger -->
+        <div class="icp-col">
+          <div class="icp-block" style="margin-bottom:16px;">
+            <div class="icp-block-label">Company Profile</div>
+            <div class="icp-row">
+              <span class="icp-row-key">STAGE</span>
+              <span class="icp-row-val">Series A through D. Sweet spot: Series B / C</span>
+            </div>
+            <div class="icp-row">
+              <span class="icp-row-key">SIZE</span>
+              <span class="icp-row-val">30 to 500 employees</span>
+            </div>
+            <div class="icp-row">
+              <span class="icp-row-key">PRODUCT</span>
+              <span class="icp-row-val">Consumer-facing, DTC, high-velocity B2C — fintech, healthtech, apps, beauty, gaming</span>
+            </div>
+            <div class="icp-row">
+              <span class="icp-row-key">AD SPEND</span>
+              <span class="icp-row-val">Active on 2 or more paid channels (Meta, TikTok, YouTube, CTV)</span>
+            </div>
+            <div class="icp-row" style="margin-bottom:0">
+              <span class="icp-row-key">GROWTH</span>
+              <span class="icp-row-val">Raised in last 6 months OR headcount growing 2x year over year</span>
+            </div>
+          </div>
+
+          <div class="trigger-box">
+            <div class="trigger-label">Trigger Signal — The Unlock</div>
+            <div class="trigger-text">An open creative role posted within the last 30 days. This is the exact moment the pain is highest and the budget conversation is easiest.</div>
+            <div class="trigger-roles">
+              <span class="role-tag">Video Editor</span>
+              <span class="role-tag">Motion Designer</span>
+              <span class="role-tag">Creative Strategist</span>
+              <span class="role-tag">Brand Designer</span>
+              <span class="role-tag">Art Director</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right col: negative ICP -->
+        <div class="icp-col">
+          <div class="icp-block" style="height:100%">
+            <div class="icp-block-label">Negative ICP — Exclude</div>
+            <ul class="icp-neg-list">
+              <li>Agencies and studios — competitor risk</li>
+              <li>B2B SaaS with no paid social presence</li>
+              <li>Developer tools — organic-first, low urgency</li>
+              <li>Companies over 2,000 employees — long procurement cycles</li>
+              <li>Acquired or PE-backed in cost-cutting mode</li>
+            </ul>
+
+            <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--navy3);">
+              <div class="icp-block-label" style="margin-bottom:10px;">Why the Job Board Works</div>
+              <div style="font-family:'Bricolage',sans-serif; font-size:12px; color:var(--dim); line-height:1.65;">
+                The open role is not just a lead source. It is a real-time signal that the company's creative capacity and its growth velocity are out of sync — and the company itself has confirmed the gap by posting.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: SCORING -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">02</span>
+        <span class="section-title">Scoring Logic</span>
+        <div class="section-rule"></div>
+      </div>
+
+      <div class="score-grid">
+        <div class="score-table">
+          <div class="score-row">
+            <span class="score-signal">Raised funding in the last 6 months</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:100%"></div></div>
+            <span class="score-pts">+2</span>
+          </div>
+          <div class="score-row">
+            <span class="score-signal">First creative hire of this type at the company</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:100%"></div></div>
+            <span class="score-pts">+2</span>
+          </div>
+          <div class="score-row">
+            <span class="score-signal">Very High ad activity confirmed (4+ platforms)</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:100%"></div></div>
+            <span class="score-pts">+2</span>
+          </div>
+          <div class="score-row">
+            <span class="score-signal">Series B or later stage</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:50%"></div></div>
+            <span class="score-pts">+1</span>
+          </div>
+          <div class="score-row">
+            <span class="score-signal">High ad activity confirmed (2 to 3 platforms)</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:50%"></div></div>
+            <span class="score-pts">+1</span>
+          </div>
+          <div class="score-row">
+            <span class="score-signal">Contract role posted — signals immediate need</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:50%"></div></div>
+            <span class="score-pts">+1</span>
+          </div>
+          <div class="score-row">
+            <span class="score-signal">Headcount tripling or 3x growth in 12 months</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:50%"></div></div>
+            <span class="score-pts">+1</span>
+          </div>
+          <div class="score-row">
+            <span class="score-signal">Consumer product with strong visual brand need</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:50%"></div></div>
+            <span class="score-pts">+1</span>
+          </div>
+
+          <div style="margin-top:12px; padding:10px 0; border-top:1px solid var(--rule);">
+            <div style="font-family:'DMMono',monospace; font-size:10px; color:var(--dim); line-height:1.7;">
+              The two highest-weight signals — funding recency and first creative hire — account for 4 of 10 points combined. They directly confirm available budget and an absence of creative capacity: the exact conditions QuickAds was built for.
+            </div>
+          </div>
+        </div>
+
+        <div class="score-interp">
+          <div class="interp-label">Score Interpretation</div>
+
+          <div class="interp-row">
+            <span class="interp-range hot">8-10</span>
+            <div class="interp-desc">
+              <span class="interp-action hot">Contact immediately</span>
+              Maximum urgency. Budget present, creative gap confirmed.
+            </div>
+          </div>
+          <div class="interp-row">
+            <span class="interp-range warm">6-7</span>
+            <div class="interp-desc">
+              <span class="interp-action warm">Outreach within the week</span>
+              Strong signal. One or two conditions still pending.
+            </div>
+          </div>
+          <div class="interp-row">
+            <span class="interp-range cool">4-5</span>
+            <div class="interp-desc">
+              <span class="interp-action cool">Monitor</span>
+              Re-evaluate if role stays open 2 or more weeks.
+            </div>
+          </div>
+          <div class="interp-row" style="margin-bottom:0">
+            <span class="interp-range cold">0-3</span>
+            <div class="interp-desc">
+              <span class="interp-action cold">Do not prioritize</span>
+              Low fit. Missing core ICP conditions.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: INSIGHT -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">03</span>
+        <span class="section-title">Market Insight</span>
+        <div class="section-rule"></div>
+      </div>
+
+      <div class="insight-grid">
+        <div class="insight-left">
+          <div class="pullquote">Growth compounds<br>faster than<br><span>hiring does.</span></div>
+          <div class="insight-body">
+            The most surprising pattern across 25 leads: the companies running the most sophisticated ad operations are often the ones with the <strong>smallest creative teams</strong>.<br><br>
+            At the Series B and C stage, paid channels scale in days. Recruiting takes 60 to 90 days minimum. The creative production gap is not a sign of dysfunction. It is a <strong>structural feature of fast-growth companies</strong>, and it repeats on a predictable cycle every time a new channel opens, a new product launches, or a funding round closes.
+          </div>
+        </div>
+
+        <div class="cases">
+          <div class="case-card">
+            <div>
+              <div class="case-company">Kalshi</div>
+              <div class="case-detail">Running AI-generated NBA Finals ads at <strong>$2K per spot</strong> across YouTube TV and X. <strong>Zero motion designers on staff</strong> at time of outreach.</div>
+            </div>
+            <div class="case-stat">
+              <div class="case-stat-num">$1B</div>
+              <div class="case-stat-label">Weekly trading<br>volume</div>
+            </div>
+          </div>
+
+          <div class="case-card">
+            <div>
+              <div class="case-company">Luma AI</div>
+              <div class="case-detail">Product is AI video generation. <strong>2 marketing staff total</strong>, no dedicated brand designer at $4B valuation post $900M raise.</div>
+            </div>
+            <div class="case-stat">
+              <div class="case-stat-num">$4B</div>
+              <div class="case-stat-label">Valuation vs<br>2 mktg staff</div>
+            </div>
+          </div>
+
+          <div class="case-card">
+            <div>
+              <div class="case-company">Agentio</div>
+              <div class="case-detail">Sells creator advertising to Uber, DoorDash, Olipop. <strong>0 marketing headcount</strong> in Apollo at time of analysis. Tripling team to 120.</div>
+            </div>
+            <div class="case-stat">
+              <div class="case-stat-num">5.3x</div>
+              <div class="case-stat-label">ROAS delivered<br>for clients</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="footer-left">QuickAds GTM Intelligence Brief &nbsp;/&nbsp; April 2026</div>
+      <div class="footer-center">
+        <div class="footer-dot"></div>
+        <div class="footer-dot" style="opacity:0.35"></div>
+        <div class="footer-dot" style="opacity:0.15"></div>
+      </div>
+      <div class="footer-right">Signal Cartography</div>
+    </div>
+
+  </div>
+
+  <div class="bottom-bar"></div>
+</div>
+</body>
+</html>
