@@ -300,22 +300,26 @@ function sendEODUpdate() {
       `└ Cold Call: ${meetings.call}`,
     ].join('\n');
 
-    _postSlack('SLACK_EOD_WEBHOOK', text);
+    _postSlack(text);
   } catch (err) {
     _logError('sendEODUpdate', err, null);
   }
 }
 
 // ═════════════════════════════════════════════════════════════════════
-// HOT ALERT — instant Slack post
+// HOT ALERT — instant Slack post (same channel as EOD)
 // ═════════════════════════════════════════════════════════════════════
 
 function _sendHotAlert(title, details) {
-  _postSlack('SLACK_HOT_WEBHOOK', `:fire: *${title}*\n${details}`);
+  _postSlack(`:fire: *${title}*\n${details}`);
 }
 
-function _postSlack(propertyKey, text) {
-  const url = PropertiesService.getScriptProperties().getProperty(propertyKey);
+/**
+ * All Slack messages (EOD, hot alerts, errors) go to the single
+ * SLACK_WEBHOOK — the private sales group.
+ */
+function _postSlack(text) {
+  const url = PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK');
   if (!url) return;
   UrlFetchApp.fetch(url, {
     method: 'post',
@@ -470,7 +474,7 @@ function _logError(fn, err, payload) {
   } catch (_) { /* swallow — can't log the error-logger error */ }
 
   try {
-    _postSlack('SLACK_ERRORS_WEBHOOK', `:x: *${fn}* failed\n\`\`\`${String(err).slice(0, 500)}\`\`\``);
+    _postSlack(`:x: *${fn}* failed\n\`\`\`${String(err).slice(0, 500)}\`\`\``);
   } catch (_) { /* ditto */ }
 }
 
@@ -530,9 +534,9 @@ function installProperties() {
   props.setProperties({
     ANTHROPIC_API_KEY: 'sk-ant-REPLACE_ME',
     SHARED_SECRET: 'REPLACE_WITH_RANDOM_STRING',
-    SLACK_EOD_WEBHOOK: 'https://hooks.slack.com/services/REPLACE/ME/EOD',
-    SLACK_HOT_WEBHOOK: 'https://hooks.slack.com/services/REPLACE/ME/HOT',
-    SLACK_ERRORS_WEBHOOK: 'https://hooks.slack.com/services/REPLACE/ME/ERR',
+    // Single webhook for the private sales Slack group —
+    // EOD summary, hot alerts, and errors all post here.
+    SLACK_WEBHOOK: 'https://hooks.slack.com/services/REPLACE/ME/SALES',
   });
   SpreadsheetApp.getUi().alert('Properties stored. Delete the literal values from installProperties() now so they don\'t sit in source.');
 }
@@ -563,5 +567,5 @@ function installTriggers() {
 
 // Manual test helpers — run from editor to verify wiring
 function testEODNow()      { sendEODUpdate(); }
-function testHotAlert()    { _sendHotAlert('Test alert', 'If you see this in #gtm-hot, Slack is wired.'); }
+function testHotAlert()    { _sendHotAlert('Test alert', 'If you see this in the sales channel, Slack is wired.'); }
 function testClaude()      { Logger.log(classifyReplyWithClaude('Yes, would love to chat next week!')); }
