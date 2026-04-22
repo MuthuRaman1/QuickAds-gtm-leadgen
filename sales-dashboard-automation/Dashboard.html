@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 20px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #334155;
+    }
+    h1 { font-size: 20px; font-weight: 600; color: #f1f5f9; }
+    .meta { font-size: 12px; color: #94a3b8; }
+    button {
+      background: #3b82f6; color: white; border: none;
+      padding: 8px 14px; border-radius: 6px; cursor: pointer;
+      font-size: 13px; font-weight: 500;
+    }
+    button:hover { background: #2563eb; }
+    button:disabled { background: #475569; cursor: wait; }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h3 {
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      color: #94a3b8; margin-bottom: 12px;
+    }
+    .kpi-value { font-size: 28px; font-weight: 700; color: #f1f5f9; }
+    .kpi-sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .kpi-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .chip-li { background: #0c4a6e; color: #7dd3fc; }
+    .chip-em { background: #4c1d95; color: #c4b5fd; }
+    .chip-call { background: #14532d; color: #86efac; }
+    .chip-mtg { background: #713f12; color: #fbbf24; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: #94a3b8; font-weight: 500; padding: 8px 6px; border-bottom: 1px solid #334155; }
+    td { padding: 8px 6px; border-bottom: 1px solid #1e293b; color: #cbd5e1; }
+    tr:hover td { background: #0f172a; }
+
+    .funnel-bar {
+      margin-bottom: 8px;
+    }
+    .funnel-label {
+      display: flex; justify-content: space-between;
+      font-size: 12px; margin-bottom: 3px;
+    }
+    .funnel-label span:first-child { color: #cbd5e1; }
+    .funnel-label span:last-child { color: #94a3b8; font-weight: 600; }
+    .funnel-track {
+      height: 10px; background: #0f172a; border-radius: 5px; overflow: hidden;
+    }
+    .funnel-fill {
+      height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      border-radius: 5px; transition: width 0.4s;
+    }
+
+    .reply-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 12px;
+    }
+    .reply-item:last-child { border: none; }
+    .reply-meta { color: #64748b; margin-bottom: 4px; }
+    .reply-msg { color: #cbd5e1; line-height: 1.4; }
+
+    .loading {
+      text-align: center; padding: 60px; color: #64748b;
+    }
+    .chart-wrap { position: relative; height: 240px; }
+    .empty { color: #64748b; font-size: 13px; font-style: italic; padding: 12px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>Sales Dashboard</h1>
+      <div class="meta" id="meta">Loading…</div>
+    </div>
+    <button id="refresh" onclick="loadData()">↻ Refresh</button>
+  </div>
+
+  <div id="content" class="loading">Loading data…</div>
+
+  <script>
+    let charts = {};
+
+    function loadData() {
+      document.getElementById('refresh').disabled = true;
+      document.getElementById('content').innerHTML = '<div class="loading">Loading data…</div>';
+      google.script.run
+        .withSuccessHandler(render)
+        .withFailureHandler(err => {
+          document.getElementById('content').innerHTML =
+            '<div class="loading">Error: ' + err.message + '</div>';
+          document.getElementById('refresh').disabled = false;
+        })
+        .getDashboardData();
+    }
+
+    function render(d) {
+      document.getElementById('meta').textContent =
+        'Generated ' + d.generatedAt + ' · ' + d.eventsToday + ' events today · Last event ' + d.lastUpdated;
+
+      const html = `
+        <div class="grid">
+          ${kpiCard('LinkedIn Today', d.today.li.sent, 'Connections sent', 'chip-li',
+            `${d.today.li.accepted} accepted · ${d.today.li.replies} replies · ${d.today.li.mql} MQL`)}
+          ${kpiCard('Email Today', d.today.email.sent, 'Leads contacted', 'chip-em',
+            `${d.today.email.openRate}% open · ${d.today.email.replyRate}% reply · ${d.today.email.positivePct}% positive`)}
+          ${kpiCard('Calls Today', d.today.calls.dials, 'Total dials', 'chip-call',
+            `${d.today.calls.connected} connected`)}
+          ${kpiCard('Meetings Today', d.today.meetings.total, 'Booked', 'chip-mtg',
+            `${d.today.meetings.linkedin} LI · ${d.today.meetings.email} Email · ${d.today.meetings.call} Call`)}
+
+          <div class="card span-8">
+            <h3>14-Day Activity</h3>
+            <div class="chart-wrap"><canvas id="trend"></canvas></div>
+          </div>
+
+          <div class="card span-4">
+            <h3>Email Funnel (MTD)</h3>
+            ${funnelHtml(d.funnel.email)}
+          </div>
+
+          <div class="card span-4">
+            <h3>LinkedIn Funnel (MTD)</h3>
+            ${funnelHtml(d.funnel.linkedin)}
+          </div>
+
+          <div class="card span-4">
+            <h3>BDR Leaderboard (7 days)</h3>
+            ${leaderboardHtml(d.leaderboard)}
+          </div>
+
+          <div class="card span-4">
+            <h3>Recent Positive Replies</h3>
+            ${repliesHtml(d.recentPositive)}
+          </div>
+        </div>
+      `;
+      document.getElementById('content').innerHTML = html;
+
+      drawTrend(d.trend14);
+      document.getElementById('refresh').disabled = false;
+    }
+
+    function kpiCard(title, value, sub, chipClass, footer) {
+      return `
+        <div class="card span-3">
+          <div class="kpi-row">
+            <h3>${title}</h3>
+            <span class="chip ${chipClass}">${sub}</span>
+          </div>
+          <div class="kpi-value">${value}</div>
+          <div class="kpi-sub">${footer}</div>
+        </div>
+      `;
+    }
+
+    function funnelHtml(steps) {
+      const top = Math.max(steps[0].value, 1);
+      return steps.map(s => `
+        <div class="funnel-bar">
+          <div class="funnel-label">
+            <span>${s.label}</span>
+            <span>${s.value}</span>
+          </div>
+          <div class="funnel-track">
+            <div class="funnel-fill" style="width:${Math.max(3, (s.value / top) * 100)}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function leaderboardHtml(rows) {
+      if (!rows || rows.length === 0) return '<div class="empty">No meetings this week.</div>';
+      return `
+        <table>
+          <thead><tr><th>BDR</th><th style="text-align:right">Meetings</th></tr></thead>
+          <tbody>
+            ${rows.map(r =>
+              `<tr><td>${escapeHtml(r.bdr)}</td><td style="text-align:right">${r.meetings}</td></tr>`
+            ).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function repliesHtml(rows) {
+      if (!rows || rows.length === 0) return '<div class="empty">No positive replies yet.</div>';
+      return rows.map(r => `
+        <div class="reply-item">
+          <div class="reply-meta">${r.when} · ${escapeHtml(r.source)} · ${escapeHtml(r.lead || 'Unknown')}</div>
+          <div class="reply-msg">${escapeHtml(r.message)}</div>
+        </div>
+      `).join('');
+    }
+
+    function drawTrend(data) {
+      if (charts.trend) charts.trend.destroy();
+      const ctx = document.getElementById('trend').getContext('2d');
+      charts.trend = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.map(d => d.date),
+          datasets: [
+            { label: 'LinkedIn Sent', data: data.map(d => d.liSent), borderColor: '#38bdf8', backgroundColor: 'transparent', tension: 0.3 },
+            { label: 'Emails Sent', data: data.map(d => d.emSent), borderColor: '#a78bfa', backgroundColor: 'transparent', tension: 0.3 },
+            { label: 'Replies', data: data.map(d => d.liReplies + d.emReplies), borderColor: '#fbbf24', backgroundColor: 'transparent', tension: 0.3 },
+            { label: 'Meetings', data: data.map(d => d.mtg), borderColor: '#4ade80', backgroundColor: 'transparent', tension: 0.3 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#94a3b8', font: { size: 11 } } },
+          },
+          scales: {
+            x: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+            y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, beginAtZero: true },
+          },
+        },
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
